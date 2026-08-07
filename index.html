@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskMaster · Accountability Tracker</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <div class="app-wrapper">
+
+        <!-- Header -->
+        <header class="app-header">
+            <h1>⏰ TaskMaster</h1>
+            <div class="header-actions">
+                <button class="btn-ghost" id="notifBtn" title="Enable Notifications">🔔</button>
+                <span class="badge">accountability</span>
+            </div>
+        </header>
+
+        <!-- Main Glass Card -->
+        <div class="glass-card">
+
+            <!-- Stats Dashboard -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">📋 Total</div>
+                    <div class="stat-value" id="totalTasks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">⏳ Pending</div>
+                    <div class="stat-value" id="pendingTasks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">⚠️ Overdue</div>
+                    <div class="stat-value" id="overdueTasks">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">✅ Completed</div>
+                    <div class="stat-value" id="completedTasks">0</div>
+                </div>
+            </div>
+
+            <!-- Add Task Form -->
+            <form id="taskForm" class="task-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskTitle">Task Title</label>
+                        <input type="text" id="taskTitle" class="input-dark" placeholder="e.g. Finish project report" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="taskDeadline">Deadline</label>
+                        <input type="datetime-local" id="taskDeadline" class="input-dark" required />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="taskDesc">Description (optional)</label>
+                    <input type="text" id="taskDesc" class="input-dark" placeholder="Add a few details..." />
+                </div>
+                <button type="submit" class="btn-primary" style="width:100%;">➕ Add Task</button>
+            </form>
+
+            <!-- Task List -->
+            <div class="task-list-header">
+                <h3>📝 Your Tasks</h3>
+                <div class="filter-buttons">
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="pending">Pending</button>
+                    <button class="filter-btn" data-filter="overdue">Overdue</button>
+                    <button class="filter-btn" data-filter="completed">Completed</button>
+                </div>
+            </div>
+            <div class="task-list" id="taskList">
+                <!-- Tasks rendered by JS -->
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="brand-footer">
+            <strong>✦ BEBAGO</strong> · KILO
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
