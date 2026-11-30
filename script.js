@@ -72,7 +72,7 @@
     }
 
     function formatTimeRemaining(remaining) {
-        if (remaining.isOverdue) return '⏰ Overdue';
+       if (remaining.isOverdue) return 'Overdue';
         if (remaining.days > 0) {
             return `${remaining.days}d ${remaining.hours}h ${remaining.minutes}m`;
         }
@@ -212,7 +212,7 @@
             const status = getStatus(task);
             const remaining = getTimeRemaining(task.deadline);
             const progress = getProgress(task);
-            const timeStr = formatTimeRemaining(remaining);
+           const timeStr = status === 'completed' ? 'Done' : formatTimeRemaining(remaining);
             const statusLabel = status.charAt(0).toUpperCase() + status.slice(1);
 
             html += `
@@ -226,7 +226,7 @@
                         </div>
                         ${task.description ? `<div class="task-desc">${escapeHtml(task.description)}</div>` : ''}
                         <div class="task-meta">
-                            <div class="task-countdown ${status}">⏳ ${timeStr}</div>
+                            <div class="task-countdown ${status}">${status === 'completed' ? '✅' : '⏳'} ${timeStr}</div>
                             <div style="font-size:12px; color:#5A6A8A;">
                                 Due: ${new Date(task.deadline).toLocaleDateString()} ${new Date(task.deadline).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}
                             </div>
@@ -286,7 +286,7 @@
         };
         tasks.push(newTask);
         renderTasks();
-        // Reset the last reminded status for the new task (it's empty anyway)
+       
     }
 
     function deleteTask(id) {
@@ -331,6 +331,7 @@
 
         addTask(title, description, deadline);
         taskForm.reset();
+        setDefaultDeadline();
         taskTitle.focus();
     });
 
@@ -356,11 +357,12 @@
 
     // ── Set default deadline (24 hours from now) ──
     function setDefaultDeadline() {
-        const now = new Date();
-        now.setHours(now.getHours() + 24);
-        const iso = now.toISOString();
-        taskDeadline.value = iso.slice(0, 16);
-    }
+    const d = new Date();
+    d.setHours(d.getHours() + 24);
+    const pad = n => String(n).padStart(2, '0');
+    taskDeadline.value = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+        'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+}
 
     // ── Init ──
     function init() {
@@ -368,19 +370,14 @@
         setDefaultDeadline();
         renderTasks();
 
-        // Request notification permission on load (silently)
-        if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission();
-        }
+      
 
         // Start the reminder checker (every 15 seconds)
-        reminderInterval = setInterval(() => {
-            checkReminders();
-            // Re-render to update countdowns in real-time
-            // We only need to update the countdowns, not re-render the whole list
-            // But for simplicity, we can re-render every 10 seconds to keep times fresh
-            renderTasks();
-        }, 10000);
+       // Check reminders and refresh countdowns every 10 seconds
+           reminderInterval = setInterval(() => {
+              checkReminders();
+              renderTasks();
+       }, 10000);
 
         // Also check on focus
         document.addEventListener('visibilitychange', () => {
@@ -390,15 +387,9 @@
         });
 
         // Cleanup on page unload
-        window.addEventListener('beforeunload', function() {
-            if (reminderInterval) {
-                clearInterval(reminderInterval);
-            }
-            saveTasks();
-        });
+        
 
-        // Click on task card to focus the input (UX improvement)
-        // (Optional)
+      
     }
 
     init();
